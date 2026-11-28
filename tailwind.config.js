@@ -12,8 +12,25 @@ export default {
 
     theme: {
         extend: {
+            colors: {
+                ink: '#292c27',
+                teal: '#28645d',
+                muted: '#65675c',
+                paper: '#fffcf5',
+                line: '#d5cdbb',
+                soft: '#eae3d2',
+                dark: '#243c32',
+                lcd: '#d6e1b2',
+                purple: '#82719b',
+                gold: '#d4a440',
+                cream: '#f6f0e3',
+                coral: '#ce543d',
+                error: '#ab382b',
+            },
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                mono: ['"Space Mono"', ...defaultTheme.fontFamily.mono],
+                sans: ['Inter', ...defaultTheme.fontFamily.sans],
+                hand: ['Caveat', 'cursive'],
             },
         },
     },

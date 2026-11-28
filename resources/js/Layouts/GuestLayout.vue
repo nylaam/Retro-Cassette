@@ -1,22 +1,13 @@
 <script setup>
-import ApplicationLogo from '@/Components/ApplicationLogo.vue';
-import { Link } from '@inertiajs/vue3';
+import { Link } from '@inertiajs/vue3'
 </script>
-
 <template>
-    <div
-        class="flex min-h-screen flex-col items-center bg-gray-100 pt-6 sm:justify-center sm:pt-0"
-    >
-        <div>
-            <Link href="/">
-                <ApplicationLogo class="h-20 w-20 fill-current text-gray-500" />
-            </Link>
-        </div>
-
-        <div
-            class="mt-6 w-full overflow-hidden bg-white px-6 py-4 shadow-md sm:max-w-md sm:rounded-lg"
-        >
-            <slot />
-        </div>
+    <div class="paper-grain flex min-h-screen flex-col items-center justify-center px-4 py-10">
+        <Link href="/" class="mb-8 flex items-center gap-3">
+            <span class="grid h-12 w-12 place-items-center rounded-xl border-2 border-ink bg-coral text-2xl text-paper shadow-[3px_3px_0_#292c27]">♫</span>
+            <span><span class="block font-mono text-xl font-bold leading-none text-ink">RETRO</span><span class="mt-1 block font-mono text-[10px] tracking-[.28em] text-teal">CASSETTE CLUB</span></span>
+        </Link>
+        <div class="guest-auth w-full max-w-md rounded-[22px] border border-line bg-paper p-7 shadow-[0_8px_0_#e6dece] sm:p-9"><slot /></div>
+        <p class="mt-7 font-mono text-[10px] tracking-[.18em] text-muted">A MIXTAPE IS A MESSAGE.</p>
     </div>
 </template>

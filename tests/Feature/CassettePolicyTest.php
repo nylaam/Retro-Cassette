@@ -38,3 +38,18 @@ test('kaset privat hanya bisa dilihat pemilik, kaset publik bisa dilihat user la
     expect($orangLain->can('view', $privat))->toBeFalse();
     expect($orangLain->can('view', $publik))->toBeTrue();
 });
+
+test('halaman buka kaset: privat ditolak untuk user lain, publik boleh', function () {
+    $pemilik = User::factory()->create();
+    $orangLain = User::factory()->create();
+    $privat = $pemilik->cassettes()->create(['title' => 'Privat', 'color' => 'coral']);
+    $publik = $pemilik->cassettes()->create(['title' => 'Publik', 'color' => 'teal', 'visibility' => 'public']);
+
+    $this->actingAs($orangLain)
+        ->get(route('cassettes.show', $privat))
+        ->assertForbidden();
+
+    $this->actingAs($orangLain)
+        ->get(route('cassettes.show', $publik))
+        ->assertOk();
+});

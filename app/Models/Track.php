@@ -15,4 +15,10 @@ class Track extends Model
     {
         return $this->belongsTo(Cassette::class);
     }
+
+    // Urutan putar: sisi A dulu lalu B, lalu urutan di dalam sisi
+    public function scopeUrut($query)
+    {
+        return $query->orderBy('side')->orderBy('position');
+    }
 }

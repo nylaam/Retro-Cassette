@@ -22,6 +22,7 @@ Route::get('/dashboard', fn () => redirect()->route('shelf.index'))
 
 Route::middleware('auth')->group(function () {
     Route::get('/shelf', [CassetteController::class, 'index'])->name('shelf.index');
+    Route::get('/cassettes/{cassette}', [CassetteController::class, 'show'])->name('cassettes.show');
     Route::resource('cassettes', CassetteController::class)
         ->only(['create', 'store', 'edit', 'update', 'destroy']);
 });

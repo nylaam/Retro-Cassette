@@ -2,7 +2,6 @@
 
 use App\Models\Track;
 use App\Models\User;
-use Inertia\Testing\AssertableInertia as Assert;
 
 test('tamu diarahkan ke login saat membuka rak', function () {
     $this->get(route('shelf.index'))
@@ -19,11 +18,12 @@ test('rak hanya menampilkan kaset sendiri dengan yang terbaru di depan', functio
 
     $this->actingAs($user)
         ->get(route('shelf.index'))
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('Shelf')
-            ->has('cassettes', 2)
-            ->where('cassettes.0.title', 'Kaset baru')
-            ->where('cassettes.1.title', 'Kaset lama'));
+        ->assertOk()
+        ->assertViewIs('cassettes.index')
+        ->assertViewHas('cassettes', fn ($kaset) => $kaset->count() === 2
+            && $kaset[0]->title === 'Kaset baru'
+            && $kaset[1]->title === 'Kaset lama')
+        ->assertSeeInOrder(['Kaset baru', 'Kaset lama']);
 });
 
 test('rak menampilkan jumlah lagu tiap kaset', function () {
@@ -34,8 +34,7 @@ test('rak menampilkan jumlah lagu tiap kaset', function () {
 
     $this->actingAs($user)
         ->get(route('shelf.index'))
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('cassettes.0.tracks_count', 2));
+        ->assertViewHas('cassettes', fn ($kaset) => $kaset[0]->tracks_count === 2);
 });
 
 test('judul lebih dari 40 karakter ditolak', function () {
@@ -57,10 +56,9 @@ test('pemilik bisa membuka halaman edit kasetnya', function () {
 
     $this->actingAs($user)
         ->get(route('cassettes.edit', $kaset))
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('CassetteForm')
-            ->where('cassette.title', 'Lagu galau')
-            ->where('cassette.color', 'coral'));
+        ->assertOk()
+        ->assertViewIs('cassettes.form')
+        ->assertViewHas('cassette', fn ($data) => $data->title === 'Lagu galau' && $data->color === 'coral');
 });
 
 test('pemilik bisa mengubah kasetnya', function () {
@@ -93,4 +91,31 @@ test('menghapus kaset ikut menghapus lagu di dalamnya', function () {
 
     expect($user->cassettes()->count())->toBe(0);
     expect(Track::count())->toBe(0);
+});
+
+test('halaman buat kaset terbuka (bukan ditangkap route show)', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->get('/cassettes/create')
+        ->assertOk()
+        ->assertViewIs('cassettes.form');
+});
+
+test('ID kaset yang bukan angka menghasilkan 404, bukan error database', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->get('/cassettes/abc')->assertNotFound();
+});
+
+test('filter rak berdasarkan visibilitas', function () {
+    $user = User::factory()->create();
+    $user->cassettes()->create(['title' => 'Privat A', 'color' => 'coral']);
+    $user->cassettes()->create(['title' => 'Publik B', 'color' => 'teal', 'visibility' => 'public']);
+
+    $this->actingAs($user)
+        ->get(route('shelf.index', ['filter' => 'public']))
+        ->assertOk()
+        ->assertSee('Publik B')
+        ->assertDontSee('Privat A');
 });

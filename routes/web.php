@@ -4,7 +4,6 @@ use App\Http\Controllers\CassetteController;
 use App\Http\Controllers\FriendController;
 use App\Http\Controllers\LyricsController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\SongSearchController;
 use Illuminate\Support\Facades\Route;
 
 // {cassette} dan {friendship} hanya boleh angka. Tanpa ini, /cassettes/create bisa
@@ -23,8 +22,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/shelf', [CassetteController::class, 'index'])->name('shelf.index');
     Route::resource('cassettes', CassetteController::class)->except(['index']);
 
-    // Pencarian lagu (YouTube) dan lirik, dipanggil lewat fetch dari form dan tape player
-    Route::get('/songs/search', SongSearchController::class)->middleware('throttle:30,1')->name('songs.search');
+    // Lirik lagu, dipanggil lewat fetch dari tape player
     Route::get('/lyrics', LyricsController::class)->middleware('throttle:60,1')->name('lyrics.show');
 
     Route::get('/friends', [FriendController::class, 'index'])->name('friends.index');

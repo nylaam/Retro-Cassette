@@ -1,10 +1,9 @@
-<x-layouts.guest title="Email verification">
-    <p class="mb-4 text-sm leading-6 text-muted">Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you? If you didn't receive the email, we will gladly send you another.</p>
+<x-layouts.guest title="Verifikasi email" eyebrow="SIDE A / ALMOST THERE" heading="Cek emailmu." sub="Kami sudah mengirim tautan verifikasi. Klik tautan itu sebelum mulai. Belum masuk? Kami kirim lagi." color="purple" label="Check your inbox">
     @if (session('status') === 'verification-link-sent')
-        <p class="mb-4 text-sm font-semibold text-teal">A new verification link has been sent to the email address you provided during registration.</p>
+        <p class="banner mb-6 font-medium" role="status">Tautan verifikasi baru sudah dikirim ke emailmu.</p>
     @endif
-    <div class="flex items-center justify-between gap-4">
-        <form method="POST" action="{{ route('verification.send') }}">@csrf<button class="btn-primary">Resend Verification Email</button></form>
-        <form method="POST" action="{{ route('logout') }}">@csrf<button class="text-sm text-muted underline hover:text-ink">Log Out</button></form>
+    <div class="flex flex-wrap items-center gap-4">
+        <form method="POST" action="{{ route('verification.send') }}">@csrf<button class="btn">Kirim ulang email <span class="arr">→</span></button></form>
+        <form method="POST" action="{{ route('logout') }}">@csrf<button class="link">Keluar</button></form>
     </div>
 </x-layouts.guest>

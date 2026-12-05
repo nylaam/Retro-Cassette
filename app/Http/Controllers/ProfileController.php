@@ -17,8 +17,13 @@ class ProfileController extends Controller
      */
     public function edit(Request $request): View
     {
+        $user = $request->user();
+
         return view('profile.edit', [
-            'user' => $request->user(),
+            'user' => $user,
+            'cassetteCount' => $user->cassettes()->count(),
+            'friendCount' => $user->acceptedFriendships()->count(),
+            'latestCassette' => $user->cassettes()->latest()->latest('id')->first(),
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
         ]);
     }
@@ -36,7 +41,7 @@ class ProfileController extends Controller
 
         $request->user()->save();
 
-        return Redirect::route('profile.edit');
+        return Redirect::route('profile.edit')->with('status', 'profile-updated');
     }
 
     /**

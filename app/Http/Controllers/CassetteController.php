@@ -41,7 +41,7 @@ class CassetteController extends Controller
             $this->simpanLagu($kaset, $daftarLagu);
         });
 
-        return redirect()->route('shelf.index');
+        return redirect()->route('shelf.index')->with('status', 'Kaset berhasil disimpan');
     }
 
     // Halaman buka kaset: kaset beserta lagunya (data untuk tape player)
@@ -82,7 +82,7 @@ class CassetteController extends Controller
             }
         });
 
-        return redirect()->route('shelf.index');
+        return redirect()->route('shelf.index')->with('status', 'Perubahan berhasil disimpan');
     }
 
     public function destroy(Cassette $cassette)
@@ -91,7 +91,7 @@ class CassetteController extends Controller
 
         $cassette->delete();
 
-        return redirect()->route('shelf.index');
+        return redirect()->route('shelf.index')->with('status', 'Kaset dihapus');
     }
 
     // Simpan lagu ke kaset. Urutan (position) dihitung dari urutan array, terpisah untuk tiap sisi.

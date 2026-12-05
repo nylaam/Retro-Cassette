@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Cassette;
 use App\Models\Friendship;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
@@ -13,9 +14,19 @@ class FriendController extends Controller
     public function index(Request $request): View
     {
         $me = $request->user();
+        $friends = $me->acceptedFriendships();
+
+        // Jumlah kaset yang dibagikan (publik + teman) tiap teman, satu query untuk semua
+        $sharedCounts = Cassette::query()
+            ->whereIn('user_id', $friends->map(fn ($f) => $f->other($me->id)->id))
+            ->whereIn('visibility', ['public', 'friends'])
+            ->selectRaw('user_id, count(*) as total')
+            ->groupBy('user_id')
+            ->pluck('total', 'user_id');
 
         return view('friends.index', [
-            'friends' => $me->acceptedFriendships(),
+            'friends' => $friends,
+            'sharedCounts' => $sharedCounts,
             'incoming' => $me->receivedRequests()->pending()->with('requester')->latest()->get(),
             'sent' => $me->sentRequests()->pending()->with('addressee')->latest()->get(),
         ]);

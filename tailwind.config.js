@@ -15,7 +15,7 @@ export default {
             colors: {
                 ink: '#292c27',
                 teal: '#28645d',
-                muted: '#65675c',
+                muted: '#5f6258',
                 paper: '#fffcf5',
                 line: '#d5cdbb',
                 soft: '#eae3d2',
@@ -27,9 +27,12 @@ export default {
                 coral: '#ce543d',
                 error: '#ab382b',
             },
+            maxWidth: {
+                page: '1440px',
+            },
             fontFamily: {
-                mono: ['"DM Mono"', ...defaultTheme.fontFamily.mono],
-                sans: ['"DM Sans"', ...defaultTheme.fontFamily.sans],
+                mono: ['"Space Mono"', ...defaultTheme.fontFamily.mono],
+                sans: ['Inter', ...defaultTheme.fontFamily.sans],
                 hand: ['Caveat', 'cursive'],
             },
         },

@@ -1,21 +1,140 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Caveat:wght@500;600;700&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-:root{font-family:'DM Sans',sans-serif;color:#292c27;background:#f6f0e3;font-synthesis:none}
-html{scroll-behavior:smooth} body{margin:0;background:#f6f0e3} button,a,input,textarea,select{transition:all .18s ease} button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #d4a440;outline-offset:3px}
-.font-mono{font-family:'DM Mono',monospace}.font-hand{font-family:'Caveat',cursive}
-.paper-grain{background-color:#f6f0e3;background-image:radial-gradient(#292c2710 .7px,transparent .7px);background-size:7px 7px}
-.panel{background:#fffcf5;border:1px solid #d5cdbb;border-radius:18px;box-shadow:0 5px 0 #e6dece}
-.eyebrow{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:500;color:#28645d}
-.btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;border:1px solid #28645d;border-radius:999px;background:#28645d;color:#fffcf5;padding:.8rem 1.25rem;font-weight:700;font-size:.875rem;box-shadow:0 4px 0 #1d4944}
-.btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 0 #1d4944}.btn-primary:active{transform:translateY(2px);box-shadow:0 1px 0 #1d4944}
-.btn-secondary{display:inline-flex;align-items:center;justify-content:center;border:1px solid #c9c0ad;border-radius:999px;background:#fffcf5;color:#292c27;padding:.75rem 1.15rem;font-weight:700;font-size:.875rem}
-[x-cloak]{display:none!important}
-.btn-danger{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;background:#ab382b;color:#fffcf5;padding:.75rem 1.25rem;font-weight:700;font-size:.875rem}.btn-danger:hover{background:#8f2e23}.btn-danger:disabled{opacity:.5}
-.btn-secondary:hover{background:#eae3d2;border-color:#292c27}
-.field{width:100%;border:1px solid #d5cdbb;border-radius:10px;background:#fffdf8;padding:.8rem .9rem;color:#292c27}.field:focus{border-color:#28645d;outline:3px solid #28645d20}
-.reel-spin{animation:tape-spin 1.6s linear infinite;transform-box:fill-box;transform-origin:center}
-.tape-spin{animation:tape-spin 4s linear infinite;transform-origin:center}@keyframes tape-spin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+/* ==========================================================================
+   RetroVibe Cassette — design system (lihat DESIGN_SYSTEM.md)
+   Token warna & font ada di tailwind.config.js. Di sini hanya komponen bersama.
+   ========================================================================== */
+
+@layer base {
+    html { scroll-behavior: smooth; }
+    body { @apply bg-cream font-sans text-ink antialiased; font-synthesis: none; }
+    :focus-visible { outline: 3px solid theme('colors.gold'); outline-offset: 3px; }
+    [x-cloak] { display: none !important; }
+}
+
+@layer components {
+    /* ---------- Tipografi ---------- */
+    .eyebrow { @apply font-mono text-[10px] font-bold uppercase tracking-[.2em] text-teal sm:text-[11px]; }
+    .h1 { @apply font-mono text-[34px] font-bold leading-[1.15] tracking-[-.04em] sm:text-[44px] sm:leading-[56px]; }
+    .lede { @apply mt-3 text-[15px] leading-6 text-muted sm:text-base; }
+
+    /* ---------- Tombol ---------- */
+    .btn, .btn-secondary, .btn-danger {
+        @apply inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-lg border px-6 text-sm font-semibold transition duration-200 disabled:cursor-not-allowed disabled:opacity-50;
+    }
+    .btn { @apply border-teal bg-teal text-paper hover:-translate-y-0.5 hover:shadow-[0_6px_0_rgba(41,44,39,.16)] active:translate-y-0 active:shadow-none; }
+    .btn-secondary { @apply border-line bg-paper text-ink hover:-translate-y-0.5 hover:shadow-[0_6px_0_rgba(41,44,39,.12)] active:translate-y-0 active:shadow-none; }
+    .btn-danger { @apply border-error bg-error text-paper hover:bg-[#8f2e23]; }
+    .btn-sm { @apply !h-10 !px-4 !text-xs; }
+    .btn .arr { @apply inline-block transition-transform duration-200; }
+    .btn:hover .arr { @apply translate-x-1; }
+    .link { @apply text-sm font-semibold text-teal underline-offset-4 hover:underline; }
+
+    /* ---------- Form ---------- */
+    .label { @apply block text-sm font-semibold; }
+    .field { @apply block h-11 w-full rounded-lg border border-line bg-paper px-3.5 text-sm text-ink placeholder:text-muted/70 focus:border-teal focus:ring-2 focus:ring-teal/20; }
+    textarea.field { @apply h-auto py-3 leading-6; }
+    .field-hand { font-family: theme('fontFamily.hand'); @apply text-lg; }
+    .help { @apply mt-1.5 block text-xs text-muted; }
+    .error { @apply mt-1.5 block text-xs font-medium text-error; }
+
+    /* ---------- Permukaan ---------- */
+    .card { @apply rounded-xl bg-paper p-5; }
+    .panel-sand { @apply rounded-2xl bg-soft p-6 sm:p-7; }
+    .banner { @apply rounded-lg bg-lcd px-5 py-4 text-sm text-ink; }
+    .badge { @apply inline-flex h-7 items-center rounded px-3 text-xs font-medium text-ink; }
+    .badge-private { @apply bg-soft; }
+    .badge-shared { @apply bg-lcd; }
+
+    /* ---------- Tab teks (filter rak, tab teman) ---------- */
+    .tabs { @apply flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-line; }
+    .tab { @apply relative -mb-px border-b-2 border-transparent pb-3 text-sm text-ink hover:text-teal; }
+    .tab[aria-current='true'] { @apply border-teal font-semibold text-teal; }
+
+    /* ---------- Stepper wizard ---------- */
+    .step { @apply flex-1 border-b border-line pb-3 pt-1 text-left font-mono text-[12px] text-muted transition; }
+    .step[aria-current='step'] { @apply -mb-px border-b-[3px] border-teal font-bold text-teal; }
+    .step:not(:disabled):hover { @apply text-teal; }
+    .step:disabled { @apply cursor-default; }
+}
+
+/* ---------- Animasi ---------- */
+@keyframes rv-spin { to { transform: rotate(360deg); } }
+@keyframes rv-rise { from { opacity: 0; transform: translateY(32px); } to { opacity: 1; transform: none; } }
+@keyframes rv-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rv-blob { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes rv-drop-a {
+    0% { opacity: 0; transform: translate(-120px, 90px) rotate(-26deg) scale(.85); }
+    70% { opacity: 1; transform: translate(6px, -6px) rotate(2deg) scale(1.01); }
+    100% { opacity: 1; transform: none; }
+}
+@keyframes rv-drop-b {
+    0% { opacity: 0; transform: translate(-90px, -80px) rotate(24deg) scale(.85); }
+    70% { opacity: 1; transform: translate(-4px, 4px) rotate(-2deg) scale(1.01); }
+    100% { opacity: 1; transform: none; }
+}
+@keyframes rv-write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -4% 0 0); } }
+@keyframes rv-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes rv-float2 { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(8px) rotate(.8deg); } }
+@keyframes rv-marquee { to { transform: translateX(-50%); } }
+@keyframes rv-blink { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+@keyframes rv-nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+@keyframes rv-pop { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+
+/* Roda kaset: berputar saat lagu diputar (atau selalu, pada kaset hero) */
+.reel { transform-box: fill-box; transform-origin: center; }
+.reel-spin { animation: rv-spin 1.6s linear infinite; }
+.reel-slow { animation: rv-spin 3.2s linear infinite; }
+
+/* Kartu & tile masuk bertahap */
+.pop-in { animation: rv-pop .5s cubic-bezier(.2, .8, .2, 1) both; animation-delay: var(--d, 0s); }
+
+/* Kartu kaset di rak */
+.tape-card { @apply relative rounded-xl bg-paper p-5 transition duration-300; box-shadow: 0 6px 0 theme('colors.line'); }
+.tape-card:hover { transform: translateY(-4px); box-shadow: 0 10px 0 theme('colors.line'); }
+.tape-card:hover .tape-svg { transform: rotate(-1.2deg) scale(1.02); }
+.tape-svg { transition: transform .4s cubic-bezier(.2, .8, .2, 1); }
+
+/* Intro landing (aktif saat #hero punya kelas .intro) */
+.a { opacity: 0; }
+.intro .rise { animation: rv-rise .8s cubic-bezier(.2, .8, .2, 1) both; animation-delay: var(--d, 0s); }
+.intro .fade { animation: rv-fade .8s ease both; animation-delay: var(--d, 0s); }
+.intro .blob-in { animation: rv-blob .9s cubic-bezier(.2, .8, .2, 1) .15s both; }
+.intro .drop-a { animation: rv-drop-a 1.1s cubic-bezier(.2, .8, .2, 1) .55s both; }
+.intro .drop-b { animation: rv-drop-b 1.1s cubic-bezier(.2, .8, .2, 1) .35s both; }
+.intro .write { animation: rv-write 1.1s steps(28, end) var(--d, 1.4s) both; }
+.float-a { animation: rv-float 5s ease-in-out 2s infinite; }
+.float-b { animation: rv-float2 6s ease-in-out 2.2s infinite; }
+.blink { animation: rv-blink 1.6s ease-in-out infinite; }
+.bob { display: inline-block; animation: rv-nudge 1.6s ease-in-out infinite; }
+.marquee-track { display: flex; width: max-content; animation: rv-marquee 28s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+
+/* Scroll reveal (hanya aktif jika JS jalan: html.js) */
+.js .reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .8s cubic-bezier(.2, .8, .2, 1); transition-delay: var(--d, 0s); }
+.js .reveal.is-in { opacity: 1; transform: none; }
+.js .draw-line { transform: scaleX(0); transform-origin: left; transition: transform .9s cubic-bezier(.2, .8, .2, 1); transition-delay: var(--d, 0s); }
+.js .is-in .draw-line, .js .draw-line.is-in { transform: scaleX(1); }
+
+/* Tape player: indikator putar */
+.eq span { display: inline-block; width: 3px; margin-right: 2px; height: 12px; border-radius: 1px; background: currentColor; transform-origin: bottom; animation: rv-eq .9s ease-in-out infinite; }
+.eq span:nth-child(2) { animation-delay: .2s; } .eq span:nth-child(3) { animation-delay: .4s; }
+@keyframes rv-eq { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+
+/* Pengurangan gerak: dari pengaturan sistem atau pilihan di halaman Profil */
+@media (prefers-reduced-motion: reduce) {
+    html:not([data-motion='full']) *, html:not([data-motion='full']) *::before, html:not([data-motion='full']) *::after {
+        animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important;
+    }
+    html:not([data-motion='full']) .a { opacity: 1 !important; }
+    html:not([data-motion='full']) .js .reveal { opacity: 1; transform: none; }
+    html:not([data-motion='full']) .js .draw-line { transform: none; }
+}
+html[data-motion='reduce'] *, html[data-motion='reduce'] *::before, html[data-motion='reduce'] *::after {
+    animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important;
+}
+html[data-motion='reduce'] .a { opacity: 1 !important; }
+html[data-motion='reduce'] .js .reveal { opacity: 1; transform: none; }
+html[data-motion='reduce'] .js .draw-line { transform: none; }

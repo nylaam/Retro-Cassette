@@ -1,27 +1,22 @@
-import '../css/app.css';
-import './bootstrap';
+import Alpine from 'alpinejs';
+import { createPlayerStore, cassettePage } from './tape-player';
+import { cassetteForm } from './cassette-form';
+import { initNavigation } from './navigation';
+import { initPrefs, prefs } from './prefs';
+import { landing, observeReveals } from './landing';
 
-import { createInertiaApp } from '@inertiajs/vue3';
-import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
-import { createApp, h } from 'vue';
-import { ZiggyVue } from '../../vendor/tightenco/ziggy';
+Alpine.store('player', createPlayerStore());
+Alpine.data('cassettePage', cassettePage);
+Alpine.data('cassetteForm', cassetteForm);
+Alpine.data('prefs', prefs);
+Alpine.data('landing', landing);
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+window.Alpine = Alpine;
+Alpine.start();
 
-createInertiaApp({
-    title: (title) => `${title} - ${appName}`,
-    resolve: (name) =>
-        resolvePageComponent(
-            `./Pages/${name}.vue`,
-            import.meta.glob('./Pages/**/*.vue'),
-        ),
-    setup({ el, App, props, plugin }) {
-        return createApp({ render: () => h(App, props) })
-            .use(plugin)
-            .use(ZiggyVue)
-            .mount(el);
-    },
-    progress: {
-        color: '#4B5563',
-    },
-});
+initNavigation();
+initPrefs();
+
+// Elemen .reveal muncul saat di-scroll; dipasang ulang setiap #page diganti
+observeReveals();
+document.addEventListener('page:loaded', () => observeReveals());

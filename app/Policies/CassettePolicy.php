@@ -7,11 +7,15 @@ use App\Models\User;
 
 class CassettePolicy
 {
-    // Boleh read hanya untuk pemilik, atau kaset yang publik
+    // Boleh read: pemilik; kaset publik (semua user login); kaset "friends" hanya untuk teman pemilik
     public function view(User $user, Cassette $cassette): bool
     {
-        return $user->id === $cassette->user_id
-            || $cassette->visibility === 'public';
+        if ($user->id === $cassette->user_id || $cassette->visibility === 'public') {
+            return true;
+        }
+
+        return $cassette->visibility === 'friends'
+            && $user->isFriendWith($cassette->user);
     }
 
     // Boleh update jika pemilik

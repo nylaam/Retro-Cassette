@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Friendship;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -32,6 +33,39 @@ class DatabaseSeeder extends Seeder
             $kaset = $demo->cassettes()->create($data);
             $kaset->tracks()->createMany($daftarLagu);
         }
+
+        $this->seedTeman($demo);
+    }
+
+    // Raka = teman demo (punya kaset publik + friends), Dita = baru kirim permintaan ke demo
+    private function seedTeman(User $demo): void
+    {
+        $raka = User::updateOrCreate(['email' => 'raka@retrovibe.test'], ['name' => 'Raka Pradana', 'password' => 'password']);
+        $dita = User::updateOrCreate(['email' => 'dita@retrovibe.test'], ['name' => 'Dita Maharani', 'password' => 'password']);
+
+        Friendship::updateOrCreate(
+            ['requester_id' => $raka->id, 'addressee_id' => $demo->id],
+            ['status' => Friendship::ACCEPTED],
+        );
+        Friendship::updateOrCreate(
+            ['requester_id' => $dita->id, 'addressee_id' => $demo->id],
+            ['status' => Friendship::PENDING],
+        );
+
+        $raka->cassettes()->delete();
+
+        $publik = $raka->cassettes()->create(['title' => 'Sore di Kota', 'color' => 'purple', 'note' => 'Buat pulang kerja', 'visibility' => 'public']);
+        $publik->tracks()->createMany([
+            $this->lagu('Fix You', 'Coldplay', 295, 'k4V3Mo61fJM', 'A', 0),
+            $this->lagu('Let Her Go', 'Passenger', 253, 'RBumgq5yVrA', 'A', 1),
+        ]);
+
+        $teman = $raka->cassettes()->create(['title' => 'Cuma Buat Teman', 'color' => 'teal', 'note' => 'Jangan disebar ya', 'visibility' => 'friends']);
+        $teman->tracks()->createMany([
+            $this->lagu('Happy', 'Pharrell Williams', 233, 'ZbZSe6N_BXs', 'A', 0),
+        ]);
+
+        $raka->cassettes()->create(['title' => 'Rahasia Raka', 'color' => 'coral', 'visibility' => 'private']);
     }
 
     private function dataKaset(): array

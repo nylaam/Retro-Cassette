@@ -1,13 +1,14 @@
 <?php
 
 use App\Models\User;
-use Inertia\Testing\AssertableInertia as Assert;
 
 // Satu lagu contoh sesuai format kontrak antar fitur
-function contohLagu(string $youtubeId, string $sisi = 'A'): array
+function contohLagu(string $kode, string $sisi = 'A'): array
 {
+    $youtubeId = str_pad($kode, 11, '_'); // ID video YouTube selalu 11 karakter
+
     return [
-        'title' => "Lagu $youtubeId",
+        'title' => "Lagu $kode",
         'artist' => 'Artis',
         'duration_sec' => 200,
         'source_type' => 'youtube',
@@ -33,7 +34,7 @@ test('kaset disimpan bersama lagunya, urutan dihitung per sisi', function () {
 
     $lagu = $user->cassettes()->first()->tracks()->urut()->get();
 
-    expect($lagu->pluck('source_id')->all())->toBe(['aaa', 'ccc', 'bbb']);
+    expect($lagu->pluck('source_id')->all())->toBe(['aaa________', 'ccc________', 'bbb________']);
     expect($lagu->pluck('position')->all())->toBe([0, 1, 0]);
 });
 
@@ -79,7 +80,7 @@ test('mengubah kaset dengan daftar lagu baru mengganti lagu lama', function () {
         ])
         ->assertRedirect(route('shelf.index'));
 
-    expect($kaset->tracks()->urut()->pluck('source_id')->all())->toBe(['baru1', 'baru2']);
+    expect($kaset->tracks()->urut()->pluck('source_id')->all())->toBe(['baru1______', 'baru2______']);
 });
 
 test('mengubah kaset tanpa mengirim lagu tidak menghapus lagu yang ada', function () {
@@ -95,22 +96,37 @@ test('mengubah kaset tanpa mengirim lagu tidak menghapus lagu yang ada', functio
     expect($kaset->fresh()->title)->toBe('Judul baru');
 });
 
-test('halaman buka kaset mengirim kaset dengan lagu terurut sisi lalu urutan', function () {
+test('halaman buka kaset mengirim lagu terurut sisi lalu urutan', function () {
     $user = User::factory()->create();
     $kaset = $user->cassettes()->create(['title' => 'Lagu galau', 'color' => 'coral']);
-    $kaset->tracks()->create(['title' => 'B satu', 'artist' => 'X', 'source_id' => 'b1', 'side' => 'B', 'position' => 0]);
-    $kaset->tracks()->create(['title' => 'A dua', 'artist' => 'X', 'source_id' => 'a2', 'side' => 'A', 'position' => 1]);
-    $kaset->tracks()->create(['title' => 'A satu', 'artist' => 'X', 'source_id' => 'a1', 'side' => 'A', 'position' => 0]);
+    $kaset->tracks()->create(['title' => 'B satu', 'artist' => 'X', 'source_id' => 'bbbbbbbbbb1', 'side' => 'B', 'position' => 0]);
+    $kaset->tracks()->create(['title' => 'A dua', 'artist' => 'X', 'source_id' => 'aaaaaaaaaa2', 'side' => 'A', 'position' => 1]);
+    $kaset->tracks()->create(['title' => 'A satu', 'artist' => 'X', 'source_id' => 'aaaaaaaaaa1', 'side' => 'A', 'position' => 0]);
 
     $this->actingAs($user)
         ->get(route('cassettes.show', $kaset))
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('Player')
-            ->where('cassette.title', 'Lagu galau')
-            ->has('cassette.tracks', 3)
-            ->where('cassette.tracks.0.title', 'A satu')
-            ->where('cassette.tracks.1.title', 'A dua')
-            ->where('cassette.tracks.2.title', 'B satu'));
+        ->assertOk()
+        ->assertViewIs('cassettes.show')
+        ->assertViewHas('cassette', fn ($k) => $k->tracks->pluck('title')->all() === ['A satu', 'A dua', 'B satu'])
+        ->assertSeeInOrder(['A satu', 'A dua', 'B satu']);
+});
+
+test('ID video YouTube yang tidak valid ditolak', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->post(route('cassettes.store'), [
+            'title' => 'Kaset salah',
+            'color' => 'coral',
+            'tracks' => [array_merge(contohLagu('x'), ['source_id' => 'bukan id valid!'])],
+        ])
+        ->assertSessionHasErrors('tracks.0.source_id');
+
+    expect($user->cassettes()->count())->toBe(0);
+});
+
+test('pencarian lagu sudah dihapus, lagu ditambahkan lewat link YouTube', function () {
+    expect(\Illuminate\Support\Facades\Route::has('songs.search'))->toBeFalse();
 });
 
 test('tamu diarahkan ke login saat membuka kaset', function () {
